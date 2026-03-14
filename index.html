@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsenal FC - Moses' Premium Display</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)),
+                        url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920') center/cover no-repeat fixed;
+            font-family: 'Arial', sans-serif;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+            user-select: none;
+        }
+
+        body.away-theme {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)),
+                        url('https://images.unsplash.com/photo-1518605348489-efef59f886a4?w=1920') center/cover no-repeat fixed;
+        }
+        body.away-theme .arsenal-logo-container {
+            background: rgba(255, 215, 0, 0.2);
+            box-shadow: 0 0 60px rgba(255, 215, 0, 0.6), 0 0 100px rgba(186, 19, 46, 0.2);
+            border-color: rgba(186, 19, 46, 0.5);
+        }
+        body.away-theme .title { color: #BA132E; text-shadow: 0 0 20px rgba(255, 215, 0, 0.8); }
+        body.matchday-mode .arsenal-logo-container { animation: pulse 1s ease-in-out infinite, float 2s ease-in-out infinite; }
+        body.matchday-mode .title { animation: glow 0.5s ease-in-out infinite alternate; }
+        body.zen-mode { background: linear-gradient(135deg, #1a1a2e, #16213e); }
+        body.zen-mode .arsenal-logo-container { animation: float 8s ease-in-out infinite; box-shadow: 0 0 30px rgba(255, 255, 255, 0.3); }
+        body.zen-mode .title { animation: none; text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); }
+
+        .container {
+            text-align: center;
+            padding: 2rem;
+            animation: fadeIn 2s ease-in;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .arsenal-logo-container {
+            position: relative;
+            display: inline-block;
+            padding: 3rem;
+            background: rgba(186, 19, 46, 0.2);
+            border-radius: 50%;
+            box-shadow: 0 0 60px rgba(186, 19, 46, 0.6), 0 0 100px rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            animation: pulse 3s ease-in-out infinite, float 6s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .arsenal-logo {
+            width: 350px;
+            height: auto;
+            filter: drop-shadow(0 10px 30px rgba(0, 0, 0, 0.8));
+            transition: transform 0.3s ease;
+        }
+
+        .arsenal-logo:hover { transform: scale(1.05) rotate(2deg); }
+        .arsenal-logo:active { transform: scale(0.95); }
+
+        .title {
+            margin-top: 3rem;
+            color: #ffffff;
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            text-shadow: 0 0 20px rgba(186, 19, 46, 0.8), 0 0 40px rgba(186, 19, 46, 0.6), 3px 3px 6px rgba(0, 0, 0, 0.9);
+            animation: glow 2s ease-in-out infinite alternate;
+            cursor: default;
+        }
+
+        .subtitle {
+            margin-top: 1rem;
+            color: #ffd700;
+            font-size: 1.5rem;
+            letter-spacing: 4px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.9);
+            cursor: help;
+        }
+
+        .motto {
+            margin-top: 2rem;
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, rgba(186, 19, 46, 0.8), rgba(0, 0, 0, 0.8));
+            border-radius: 50px;
+            color: #ffffff;
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .motto:hover { background: linear-gradient(135deg, rgba(186, 19, 46, 1), rgba(0, 0, 0, 1)); transform: scale(1.02); }
+
+        /* === BUTTON STYLES === */
+        .control-panel {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+        .btn:hover::after { left: 100%; }
+        .btn:active { transform: scale(0.95); }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+        .btn-theme { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+        .btn-theme:hover { box-shadow: 0 5px 20px rgba(255, 215, 0, 0.5); }
+        
+        .btn-exit { background: linear-gradient(135deg, #4CAF50, #45a049); color: white; }
+        .btn-exit:hover { box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5); }
+        
+        .btn-cheer { background: linear-gradient(135deg, #BA132E, #8B0E22); color: white; }
+        .btn-cheer:hover { box-shadow: 0 0 30px rgba(186, 19, 46, 0.8); }
+        
+        .btn-squad { background: linear-gradient(135deg, #2196F3, #1976D2); color: white; }
+        .btn-squad:hover { box-shadow: 0 5px 20px rgba(33, 150, 243, 0.5); }
+        
+        .btn-settings { background: linear-gradient(135deg, #9C27B0, #7B1FA2); color: white; }
+        .btn-settings:hover { box-shadow: 0 5px 20px rgba(156, 39, 176, 0.5); }
+        
+        .btn-fullscreen { background: linear-gradient(135deg, #607D8B, #455A64); color: white; }
+        .btn-fullscreen:hover { box-shadow: 0 5px 20px rgba(96, 125, 139, 0.5); }
+        
+        .btn-fact { background: linear-gradient(135deg, #FF5722, #E64A19); color: white; }
+        .btn-fact:hover { box-shadow: 0 5px 20px rgba(255, 87, 34, 0.5); }
+        
+        .btn-share { background: linear-gradient(135deg, #3F51B5, #303F9F); color: white; }
+        .btn-share:hover { box-shadow: 0 5px 20px rgba(63, 81, 181, 0.5); }
+        
+        .btn-mute { background: linear-gradient(135deg, #795548, #5D4037); color: white; }
+        .btn-mute:hover { box-shadow: 0 5px 20px rgba(121, 85, 72, 0.5); }
+        
+        .btn-reset { background: linear-gradient(135deg, #F44336, #D32F2F); color: white; }
+        .btn-reset:hover { box-shadow: 0 5px 20px rgba(244, 67, 54, 0.5); }
+        
+        .btn-matchday { background: linear-gradient(135deg, #BA132E, #FFD700); color: white; }
+        .btn-matchday:hover { box-shadow: 0 0 30px rgba(186, 19, 46, 0.8); }
+        
+        .btn-zen { background: linear-gradient(135deg, #4CAF50, #8BC34A); color: white; }
+        .btn-zen:hover { box-shadow: 0 5px 20px rgba(76, 175, 80, 0.5); }
+
+        /* Countdown */
+        .countdown-container {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            border: 2px solid #FFD700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .countdown-container:hover { border-color: #BA132E; transform: scale(1.02); }
+        .countdown-title { color: #FFD700; font-size: 1.2rem; margin-bottom: 1rem; letter-spacing: 2px; }
+        .countdown { display: flex; justify-content: center; gap: 0.8rem; font-size: 1.8rem; font-weight: bold; color: white; }
+        .countdown-box { background: rgba(186, 19, 46, 0.8); padding: 8px 15px; border-radius: 10px; min-width: 70px; }
+        .countdown-box span { display: block; font-size: 0.7rem; color: #FFD700; margin-top: 3px; }
+
+        /* News Ticker */
+        .news-ticker {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            border-left: 4px solid #BA132E;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .news-ticker:hover { border-left-color: #FFD700; }
+        .ticker-content { display: flex; animation: ticker 30s linear infinite; white-space: nowrap; }
+        .ticker-content.paused { animation-play-state: paused; }
+        .ticker-item { color: white; padding: 0 3rem; font-size: 1rem; }
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        /* Player Carousel */
+        .player-carousel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 15px;
+            display: none;
+        }
+        .player-carousel.active { display: block; animation: fadeIn 0.5s; }
+        .player-card { display: flex; align-items: center; justify-content: center; gap: 2rem; flex-wrap: wrap; }
+        .player-img {
+            width: 120px; height: 120px; border-radius: 50%;
+            background: linear-gradient(135deg, #BA132E, #FFD700);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 3rem; color: white; font-weight: bold;
+            border: 4px solid white; cursor: pointer; transition: transform 0.3s;
+        }
+        .player-img:hover { transform: scale(1.1) rotate(5deg); }
+        .player-info h3 { color: #FFD700; margin-bottom: 0.5rem; }
+        .player-info p { color: white; font-size: 0.9rem; }
+        .carousel-nav { margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; }
+        .carousel-btn {
+            background: rgba(255, 255, 255, 0.2); border: none; color: white;
+            padding: 8px 20px; border-radius: 20px; cursor: pointer;
+            transition: background 0.3s;
+        }
+        .carousel-btn:hover { background: rgba(186, 19, 46, 0.8); }
+
+        /* Cheer Section */
+        .cheer-section { margin-top: 1.5rem; color: white; }
+        .cheer-count { font-size: 2.5rem; font-weight: bold; color: #FFD700; margin: 0.5rem 0; transition: transform 0.2s; }
+        .cheer-count.pulse { animation: pulse 0.3s; }
+
+        /* Toast Notifications */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .toast {
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            border-left: 4px solid #FFD700;
+            animation: slideIn 0.3s, fadeOut 0.5s 2.5s forwards;
+            max-width: 300px;
+            font-size: 0.9rem;
+        }
+        .toast.success { border-left-color: #4CAF50; }
+        .toast.error { border-left-color: #F44336; }
+        .toast.info { border-left-color: #2196F3; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; transform: translateX(100%); } }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 100%;
+            border: 2px solid #FFD700;
+            position: relative;
+            animation: modalPop 0.3s;
+        }
+        @keyframes modalPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .modal-close {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #FFD700;
+            transition: transform 0.2s;
+        }
+        .modal-close:hover { transform: rotate(90deg); }
+        .modal h3 { color: #FFD700; margin-bottom: 1rem; }
+        .modal p { margin-bottom: 0.8rem; line-height: 1.5; }
+        .modal-buttons { margin-top: 1.5rem; display: flex; gap: 10px; justify-content: center; }
+
+        /* Quick Exit Overlay */
+        .exit-overlay {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: white;
+            z-index: 9999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .exit-overlay.active { display: flex; }
+        .exit-overlay h2 { color: #333; margin-bottom: 1rem; }
+        .exit-overlay p { color: #666; margin-bottom: 2rem; }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px; height: 10px;
+            background: #FFD700;
+            animation: confettiFall 3s linear forwards;
+            pointer-events: none;
+            z-index: 1500;
+        }
+        @keyframes confettiFall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* Animations */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 60px rgba(186, 19, 46, 0.6), 0 0 100px rgba(255, 255, 255, 0.2); } 50% { box-shadow: 0 0 80px rgba(186, 19, 46, 0.9), 0 0 120px rgba(255, 255, 255, 0.4); } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        @keyframes glow { from { text-shadow: 0 0 20px rgba(186, 19, 46, 0.8), 0 0 40px rgba(186, 19, 46, 0.6), 3px 3px 6px rgba(0, 0, 0, 0.9); } to { text-shadow: 0 0 30px rgba(186, 19, 46, 1), 0 0 60px rgba(186, 19, 46, 0.8), 0 0 90px rgba(186, 19, 46, 0.6), 3px 3px 6px rgba(0, 0, 0, 0.9); } }
+
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: -1; }
+        .particle { position: absolute; width: 4px; height: 4px; background: rgba(255, 215, 0, 0.6); border-radius: 50%; animation: particleFloat 10s infinite linear; }
+        @keyframes particleFloat { from { transform: translateY(100vh) translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } to { transform: translateY(-100vh) translateX(100px); opacity: 0; } }
+
+        @media (max-width: 768px) {
+            .arsenal-logo { width: 250px; }
+            .title { font-size: 2rem; letter-spacing: 4px; }
+            .subtitle { font-size: 1rem; }
+            .countdown { font-size: 1.2rem; }
+            .countdown-box { min-width: 55px; padding: 6px 10px; font-size: 1rem; }
+            .btn { padding: 10px 16px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="particles" id="particles"></div>
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <div class="container">
+        <!-- Logo -->
+        <div class="arsenal-logo-container" id="logoContainer" title="Click once for spin, double-click for special effect!">
+            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 240'%3E%3Cdefs%3E%3ClinearGradient id='redGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23BA132E'/%3E%3Cstop offset='100%25' style='stop-color:%238B0E22'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M100 10 L180 40 L180 140 Q180 200 100 230 Q20 200 20 140 L20 40 Z' fill='url(%23redGrad)' stroke='%23FFD700' stroke-width='3'/%3E%3Ctext x='100' y='70' font-family='Arial' font-size='24' font-weight='bold' fill='white' text-anchor='middle'%3EArsenal%3C/text%3E%3Ccircle cx='100' cy='140' r='35' fill='none' stroke='%23FFD700' stroke-width='4'/%3E%3Cline x1='100' y1='105' x2='100' y2='175' stroke='%23FFD700' stroke-width='3'/%3E%3Cline x1='65' y1='140' x2='135' y2='140' stroke='%23FFD700' stroke-width='3'/%3E%3C/svg%3E" 
+                 alt="Arsenal FC" 
+                 class="arsenal-logo" id="mainLogo">
+        </div>
+        
+        <h1 class="title" title="Arsenal Football Club - Founded 1886">Arsenal FC</h1>
+        <p class="subtitle" title="Click to copy motto">🏆 The Gunners 🏆</p>
+        <div class="motto" id="motto" title="Click for club history">⚽ VICTORIA CONCORDIA CRESCIT ⚽<br><small style="font-size: 0.8rem; letter-spacing: 2px;">"Victory Through Harmony"</small></div>
+
+        <!-- Control Panel - ALL BUTTONS FUNCTIONAL -->
+        <div class="control-panel">
+            <button class="btn btn-theme" id="btnTheme" onclick="toggleTheme()" title="Toggle Home/Away kit colors">🎨 Toggle Kit</button>
+            <button class="btn btn-exit" onclick="quickExit()" title="Quick exit to safe site">🚪 Quick Exit</button>
+            <button class="btn btn-squad" onclick="toggleSquad()" title="Show/Hide player squad">⭐ Squad</button>
+            <button class="btn btn-settings" onclick="openSettings()" title="Open settings panel">⚙️ Settings</button>
+            <button class="btn btn-fullscreen" onclick="toggleFullscreen()" title="Toggle fullscreen mode">🖥️ Fullscreen</button>
+            <button class="btn btn-fact" onclick="showRandomFact()" title="Show random Arsenal fact">💡 Fact</button>
+            <button class="btn btn-share" onclick="sharePage()" title="Share this page">🔗 Share</button>
+            <button class="btn btn-mute" id="btnMute" onclick="toggleSound()" title="Toggle sound effects">🔊 Sound</button>
+            <button class="btn btn-reset" onclick="resetStats()" title="Reset all stats">🔄 Reset</button>
+        </div>
+
+        <!-- Match Mode Buttons -->
+        <div class="control-panel" style="margin-top: 0.5rem;">
+            <button class="btn btn-matchday" onclick="toggleMatchDay()" title="Enable intense match day animations">🔥 Match Day</button>
+            <button class="btn btn-zen" onclick="toggleZenMode()" title="Enable calm zen mode">🧘 Zen Mode</button>
+        </div>
+
+        <!-- Countdown Timer (Clickable to set custom match) -->
+        <div class="countdown-container" onclick="setCustomMatch()" title="Click to set custom match date">
+            <div class="countdown-title">⏰ NEXT: <span id="matchOpponent">Tottenham</span></div>
+            <div class="countdown" id="countdown">
+                <div class="countdown-box" id="days">00<span>Days</span></div>
+                <div class="countdown-box" id="hours">00<span>Hours</span></div>
+                <div class="countdown-box" id="minutes">00<span>Mins</span></div>
+                <div class="countdown-box" id="seconds">00<span>Secs</span></div>
+            </div>
+        </div>
+
+        <!-- News Ticker (Clickable to pause/resume) -->
+        <div class="news-ticker" onclick="toggleTicker()" title="Click to pause/resume news">
+            <div class="ticker-content" id="ticker">
+                <span class="ticker-item">🔴 Saka: "We're hungry for the title!" ⚪</span>
+                <span class="ticker-item">🏆 Arteta extends contract until 2027! ⚪</span>
+                <span class="ticker-item">⚽ Ødegaard wins Player of the Month 🔴</span>
+                <span class="ticker-item">🎯 Emirates expansion: +10,000 seats ⚪</span>
+                <span class="ticker-item">🔴 Women's team wins Continental Cup! ⚪</span>
+                <span class="ticker-item">⚽ New signing: Declan Rice adaptation update 🔴</span>
+            </div>
+        </div>
+
+        <!-- Player Carousel -->
+        <div class="player-carousel" id="playerCarousel">
+            <div class="player-card" id="playerCard">
+                <div class="player-img" id="playerNumber" onclick="cheer()">7</div>
+                <div class="player-info">
+                    <h3 id="playerName">Bukayo Saka</h3>
+                    <p id="playerRole">Right Winger | England</p>
+                    <p id="playerStats">⚽ 14 Goals | 🎯 9 Assists | ⭐ 8.2 Rating</p>
+                </div>
+            </div>
+            <div class="carousel-nav">
+                <button class="carousel-btn" onclick="prevPlayer()" title="Previous player">◀ Prev</button>
+                <button class="carousel-btn" onclick="nextPlayer()" title="Next player">Next ▶</button>
+            </div>
+        </div>
+
+        <!-- Cheer Section -->
+        <div class="cheer-section">
+            <p>👏 Show your support, Moses!</p>
+            <button class="btn btn-cheer" onclick="cheer()" title="Click to cheer for Arsenal!">🔴⚪ CHEER! ⚪🔴</button>
+            <div class="cheer-count" id="cheerCount">0</div>
+            <p style="font-size: 0.9rem; color: #ccc;">Total cheers today</p>
+        </div>
+    </div>
+
+    <!-- Quick Exit Overlay -->
+    <div class="exit-overlay" id="exitOverlay">
+        <h2>🌤️ BBC Weather</h2>
+        <p>Redirecting to safe content...</p>
+        <p style="color: #999; font-size: 0.9rem;">(Press ESC to cancel)</p>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeSettings()">&times;</span>
+            <h3>⚙️ Settings</h3>
+            <p><strong>Keyboard Shortcuts:</strong></p>
+            <p>• T = Toggle Kit</p>
+            <p>• E = Quick Exit</p>
+            <p>• C = Cheer</p>
+            <p>• S = Show Squad</p>
+            <p>• F = Fullscreen</p>
+            <p>• R = Random Fact</p>
+            <p>• M = Toggle Sound</p>
+            <p>• ESC = Close modals/exit</p>
+            <div class="modal-buttons">
+                <button class="btn btn-theme" onclick="closeSettings()">✓ Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fact Modal -->
+    <div class="modal" id="factModal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeFact()">&times;</span>
+            <h3>💡 Arsenal Fact</h3>
+            <p id="factText">Loading fact...</p>
+            <div class="modal-buttons">
+                <button class="btn btn-fact" onclick="showRandomFact()">🔄 Another Fact</button>
+                <button class="btn btn-theme" onclick="closeFact()">✓ Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === GLOBAL STATE ===
+        let soundEnabled = true;
+        let tickerPaused = false;
+        let cheerMilestone = 10;
+        let clickCount = 0;
+        let lastClickTime = 0;
+
+        // === AUDIO (Simulated - browsers require user interaction) ===
+        const sounds = {
+            cheer: new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA='), // Placeholder
+            click: new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=')
+        };
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                // In production, replace with real sound files
+                // sounds[type].currentTime = 0;
+                // sounds[type].play().catch(e => console.log('Audio play failed:', e));
+                console.log(`🔊 Playing sound: ${type}`);
+            } catch(e) { console.log('Sound error:', e); }
+        }
+
+        // === TOAST NOTIFICATIONS ===
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // === PARTICLES ===
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                container.appendChild(particle);
+            }
+        }
+        createParticles();
+
+        // === LOGO INTERACTIONS ===
+        const logo = document.getElementById('mainLogo');
+        logo.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const now = Date.now();
+            if (now - lastClickTime < 300) {
+                // Double click
+                this.style.transform = 'scale(1.3) rotate(720deg)';
+                showToast('🎯 DOUBLE TAP! Special effect activated!', 'success');
+                createConfetti(20);
+                playSound('cheer');
+            } else {
+                // Single click
+                this.style.transform = 'scale(1.1) rotate(360deg)';
+                playSound('click');
+            }
+            lastClickTime = now;
+            setTimeout(() => { this.style.transform = 'scale(1) rotate(0deg)'; }, 800);
+        });
+
+        // === 1. TOGGLE THEME ===
+        function toggleTheme() {
+            document.body.classList.toggle('away-theme');
+            const btn = document.getElementById('btnTheme');
+            const isAway = document.body.classList.contains('away-theme');
+            btn.innerHTML = isAway ? '🔴 Home Kit' : '🎨 Toggle Kit';
+            localStorage.setItem('arsenalTheme', isAway ? 'away' : 'home');
+            showToast(`${isAway ? 'Away' : 'Home'} kit activated!`, 'info');
+            playSound('click');
+        }
+        // Load saved theme
+        if (localStorage.getItem('arsenalTheme') === 'away') {
+            document.body.classList.add('away-theme');
+            document.getElementById('btnTheme').innerHTML = '🔴 Home Kit';
+        }
+
+        // === 2. QUICK EXIT ===
+        function quickExit() {
+            playSound('click');
+            const overlay = document.getElementById('exitOverlay');
+            overlay.classList.add('active');
+            showToast('🚪 Redirecting to safe site...', 'info');
+            setTimeout(() => {
+                window.location.href = 'https://www.bbc.com/weather';
+            }, 2000);
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.getElementById('exitOverlay').classList.remove('active');
+                showToast('✅ Exit cancelled', 'success');
+            }
+        });
+
+        // === 3. COUNTDOWN TIMER ===
+        let matchDate = new Date();
+        matchDate.setDate(matchDate.getDate() + 3); // Default: 3 days from now
+        matchDate.setHours(17, 30, 0, 0); // 5:30 PM
+
+        function updateCountdown() {
+            const now = new Date();
+            const diff = matchDate - now;
+            if (diff <= 0) {
+                document.getElementById('countdown').innerHTML = '<div class="countdown-box" style="background:#4CAF50">LIVE<span>Now!</span></div>';
+                return;
+            }
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+            document.getElementById('days').innerHTML = String(days).padStart(2, '0') + '<span>Days</span>';
+            document.getElementById('hours').innerHTML = String(hours).padStart(2, '0') + '<span>Hours</span>';
+            document.getElementById('minutes').innerHTML = String(minutes).padStart(2, '0') + '<span>Mins</span>';
+            document.getElementById('seconds').innerHTML = String(seconds).padStart(2, '0') + '<span>Secs</span>';
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+
+        function setCustomMatch() {
+            playSound('click');
+            const opponent = prompt('Enter opponent name:', 'Manchester City');
+            if (!opponent) return;
+            const dateStr = prompt('Enter match date (YYYY-MM-DD):', matchDate.toISOString().split('T')[0]);
+            if (!dateStr) return;
+            const timeStr = prompt('Enter match time (HH:MM):', '17:30');
+            if (!timeStr) return;
+            
+            const [year, month, day] = dateStr.split('-').map(Number);
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            matchDate = new Date(year, month - 1, day, hours, minutes);
+            document.getElementById('matchOpponent').textContent = opponent;
+            showToast(`📅 Match set: Arsenal vs ${opponent}`, 'success');
+            updateCountdown();
+        }
+
+        // === 4. NEWS TICKER ===
+        function toggleTicker() {
+            tickerPaused = !tickerPaused;
+            const ticker = document.getElementById('ticker');
+            ticker.classList.toggle('paused', tickerPaused);
+            showToast(tickerPaused ? '⏸️ News paused' : '▶️ News resumed', 'info');
+            playSound('click');
+        }
+
+        // === 5. PLAYER CAROUSEL ===
+        const players = [
+            { num: 7, name: "Bukayo Saka", role: "Right Winger | England", stats: "⚽ 14 Goals | 🎯 9 Assists | ⭐ 8.2" },
+            { num: 8, name: "Martin Ødegaard", role: "Captain | Midfielder | Norway", stats: "⚽ 8 Goals | 🎯 10 Assists | ⭐ 8.5" },
+            { num: 9, name: "Gabriel Jesus", role: "Striker | Brazil", stats: "⚽ 11 Goals | 🎯 6 Assists | ⭐ 7.9" },
+            { num: 5, name: "Thomas Partey", role: "Defensive Mid | Ghana", stats: "🛡️ 89% Pass | ⚔️ 3.2 Tackles | ⭐ 7.6" },
+            { num: 6, name: "Gabriel Magalhães", role: "Centre-Back | Brazil", stats: "🛡️ 92% Clear | ⚽ 4 Goals | ⭐ 8.0" },
+            { num: 41, name: "Declan Rice", role: "Midfielder | England", stats: "⚔️ 4.1 Tackles | 🎯 91% Pass | ⭐ 8.3" }
+        ];
+        let currentPlayerIndex = 0;
+
+        function toggleSquad() {
+            const carousel = document.getElementById('playerCarousel');
+            carousel.classList.toggle('active');
+            if (carousel.classList.contains('active')) {
+                updatePlayerDisplay();
+                showToast('⭐ Squad view opened', 'info');
+            } else {
+                showToast('🔒 Squad view closed', 'info');
+            }
+            playSound('click');
+        }
+
+        function updatePlayerDisplay() {
+            const player = players[currentPlayerIndex];
+            document.getElementById('playerNumber').textContent = player.num;
+            document.getElementById('playerName').textContent = player.name;
+            document.getElementById('playerRole').textContent = player.role;
+            document.getElementById('playerStats').textContent = player.stats;
+        }
+
+        function nextPlayer() {
+            currentPlayerIndex = (currentPlayerIndex + 1) % players.length;
+            updatePlayerDisplay();
+            playSound('click');
+            showToast(`👤 ${players[currentPlayerIndex].name}`, 'info');
+        }
+
+        function prevPlayer() {
+            currentPlayerIndex = (currentPlayerIndex - 1 + players.length) % players.length;
+            updatePlayerDisplay();
+            playSound('click');
+            showToast(`👤 ${players[currentPlayerIndex].name}`, 'info');
+        }
+
+        // === 6. CHEER COUNTER ===
+        function cheer() {
+            const countEl = document.getElementById('cheerCount');
+            let count = parseInt(countEl.textContent) || 0;
+            count++;
+            countEl.textContent = count;
+            countEl.classList.add('pulse');
+            setTimeout(() => countEl.classList.remove('pulse'), 200);
+            
+            // Save to localStorage
+            const today = new Date().toDateString();
+            const saved = JSON.parse(localStorage.getItem('arsenalCheers') || '{}');
+            if (saved.date !== today) {
+                saved.date = today;
+                saved.count = 0;
+            }
+            saved.count = count;
+            localStorage.setItem('arsenalCheers', JSON.stringify(saved));
+            
+            // Milestone celebration
+            if (count >= cheerMilestone) {
+                showToast(`🎉 ${cheerMilestone} cheers! COYG!`, 'success');
+                createConfetti(50);
+                playSound('cheer');
+                cheerMilestone += 10;
+            } else if (count % 5 === 0) {
+                showToast(`🔥 ${count} cheers! Keep going!`, 'info');
+                playSound('click');
+            }
+        }
+        // Load saved cheer count
+        const savedCheers = JSON.parse(localStorage.getItem('arsenalCheers') || '{}');
+        if (savedCheers.date === new Date().toDateString()) {
+            document.getElementById('cheerCount').textContent = savedCheers.count;
+        }
+
+        // === 7. SETTINGS MODAL ===
+        function openSettings() {
+            document.getElementById('settingsModal').classList.add('active');
+            playSound('click');
+        }
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.remove('active');
+            playSound('click');
+        }
+
+        // === 8. RANDOM FACTS ===
+        const facts = [
+            "Arsenal won the Premier League unbeaten in 2003-04 ('The Invincibles').",
+            "The club was founded in 1886 as Dial Square by workers at the Royal Arsenal.",
+            "Arsenal has won 13 league titles and a record 14 FA Cups.",
+            "The Emirates Stadium has a capacity of 60,704 - the 3rd largest in the Premier League.",
+            "Thierry Henry is Arsenal's all-time top scorer with 228 goals.",
+            "Arsenal's longest-serving manager is Arsène Wenger (1996-2018).",
+            "The club's nickname 'The Gunners' comes from its origins in Woolwich Arsenal.",
+            "Arsenal was the first London club to reach the UEFA Champions League final (2006)."
+        ];
+        function showRandomFact() {
+            const fact = facts[Math.floor(Math.random() * facts.length)];
+            document.getElementById('factText').textContent = fact;
+            document.getElementById('factModal').classList.add('active');
+            playSound('click');
+        }
+        function closeFact() {
+            document.getElementById('factModal').classList.remove('active');
+            playSound('click');
+        }
+
+        // === 9. SHARE FUNCTIONALITY ===
+        async function sharePage() {
+            playSound('click');
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: 'Arsenal FC - Moses\' Premium Display',
+                        text: 'Check out this awesome Arsenal fan page!',
+                        url: window.location.href
+                    });
+                    showToast('🔗 Page shared successfully!', 'success');
+                } catch(err) {
+                    if (err.name !== 'AbortError') showToast('❌ Share cancelled', 'error');
+                }
+            } else {
+                // Fallback: copy to clipboard
+                navigator.clipboard.writeText(window.location.href);
+                showToast('🔗 Link copied to clipboard!', 'success');
+            }
+        }
+
+        // === 10. SOUND TOGGLE ===
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btnMute');
+            btn.innerHTML = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+            localStorage.setItem('arsenalSound', soundEnabled ? 'on' : 'off');
+            showToast(soundEnabled ? '🔊 Sound enabled' : '🔇 Sound muted', 'info');
+            playSound('click');
+        }
+        // Load saved sound preference
+        if (localStorage.getItem('arsenalSound') === 'off') {
+            soundEnabled = false;
+            document.getElementById('btnMute').innerHTML = '🔇 Muted';
+        }
+
+        // === 11. FULLSCREEN TOGGLE ===
+        function toggleFullscreen() {
+            playSound('click');
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    showToast('❌ Fullscreen not supported', 'error');
+                });
+                showToast('🖥️ Fullscreen enabled', 'info');
+            } else {
+                document.exitFullscreen();
+                showToast('🖥️ Fullscreen disabled', 'info');
+            }
+        }
+        // Listen for fullscreen change
+        document.addEventListener('fullscreenchange', () => {
+            const btn = document.querySelector('.btn-fullscreen');
+            btn.innerHTML = document.fullscreenElement ? '🖥️ Exit Full' : '🖥️ Fullscreen';
+        });
+
+        // === 12. RESET STATS ===
+        function resetStats() {
+            if (!confirm('Reset all stats and preferences?')) return;
+            localStorage.removeItem('arsenalCheers');
+            localStorage.removeItem('arsenalTheme');
+            localStorage.removeItem('arsenalSound');
+            document.getElementById('cheerCount').textContent = '0';
+            document.body.classList.remove('away-theme');
+            document.getElementById('btnTheme').innerHTML = '🎨 Toggle Kit';
+            soundEnabled = true;
+            document.getElementById('btnMute').innerHTML = '🔊 Sound';
+            showToast('🔄 All stats reset!', 'success');
+            playSound('click');
+        }
+
+        // === 13. MATCH DAY MODE ===
+        function toggleMatchDay() {
+            document.body.classList.toggle('matchday-mode');
+            const isActive = document.body.classList.contains('matchday-mode');
+            showToast(isActive ? '🔥 MATCH DAY MODE ON!' : '⚪ Match Day mode off', isActive ? 'success' : 'info');
+            playSound('click');
+        }
+
+        // === 14. ZEN MODE ===
+        function toggleZenMode() {
+            document.body.classList.toggle('zen-mode');
+            const isActive = document.body.classList.contains('zen-mode');
+            showToast(isActive ? '🧘 Zen Mode: Calm activated' : '⚪ Zen mode off', 'info');
+            playSound('click');
+        }
+
+        // === 15. MOTTO CLICK ===
+        document.getElementById('motto').addEventListener('click', function() {
+            playSound('click');
+            showToast('📜 "Victory Through Harmony" - Arsenal motto since 1949', 'info');
+        });
+
+        // === 16. SUBTITLE CLICK (Copy motto) ===
+        document.querySelector('.subtitle').addEventListener('click', function() {
+            navigator.clipboard.writeText('VICTORIA CONCORDIA CRESCIT');
+            showToast('📋 Motto copied to clipboard!', 'success');
+            playSound('click');
+        });
+
+        // === 17. CONFETTI EFFECT ===
+        function createConfetti(amount) {
+            const colors = ['#BA132E', '#FFD700', '#FFFFFF', '#000000'];
+            for (let i = 0; i < amount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                document.body.appendChild(confetti);
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // === 18. KEYBOARD SHORTCUTS ===
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+            
+            switch(e.key.toLowerCase()) {
+                case 't': toggleTheme(); break;
+                case 'e': quickExit(); break;
+                case 'c': cheer(); break;
+                case 's': toggleSquad(); break;
+                case 'f': toggleFullscreen(); break;
+                case 'r': showRandomFact(); break;
+                case 'm': toggleSound(); break;
+                case 'escape': 
+                    closeSettings(); 
+                    closeFact(); 
+                    document.getElementById('exitOverlay').classList.remove('active');
+                    break;
+            }
+        });
+
+        // === 19. PAGE LOAD TOAST ===
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showToast('🔴⚪ Welcome, Moses! COYG!', 'success');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
